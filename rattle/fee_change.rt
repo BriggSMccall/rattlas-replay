@@ -1,0 +1,22 @@
+#![dialect(Rust)]
+
+// Fixed replay vector. Input amounts are whole USDC, outputs are lamports.
+// These two fees are exact in whole USDC. The general model uses micros.
+fn quote(bps: u64) -> u64 {
+    let amount = 1000;
+    let fee = amount * bps / 10000;
+    let net = amount - fee;
+    10000000000000 * net / (1000000 + net)
+}
+
+#[entrypoint]
+fn entrypoint(_input: u64) -> u64 {
+    let before = quote(30);
+    let after = quote(100);
+    let minimum = 9930000000;
+    if before != 9960069810 { return 1; }
+    if after != 9890208693 { return 2; }
+    if before < minimum { return 3; }
+    if after >= minimum { return 4; }
+    0
+}
